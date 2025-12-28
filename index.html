@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار سورتي الإسراء والرعد الشامل</title>
+    <style>
+        :root {
+            --primary: #2d5a27; /* لون أخضر إسلامي */
+            --secondary: #c0392b;
+            --accent: #f1c40f;
+            --bg: #f9f9f9;
+        }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #e8f5e9; padding: 20px; color: #333; }
+        .container { max-width: 850px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: var(--primary); border-bottom: 3px solid var(--accent); padding-bottom: 10px; }
+        .instruction { background: #fff3cd; padding: 10px; border-radius: 5px; margin-bottom: 20px; font-weight: bold; text-align: center; border: 1px solid #ffeeba; }
+        .question-card { border: 1px solid #ddd; padding: 20px; margin-bottom: 20px; border-radius: 10px; background: #fff; }
+        .question-text { font-size: 1.15em; font-weight: bold; margin-bottom: 15px; display: block; color: var(--primary); }
+        .options-grid { display: grid; gap: 10px; }
+        .option-btn { padding: 12px; border: 2px solid #ddd; border-radius: 8px; background: white; cursor: pointer; text-align: right; transition: 0.3s; font-size: 1em; }
+        .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #f1f8e9; }
+        .correct { background-color: #2ecc71 !important; color: white; border-color: #2ecc71; }
+        .wrong { background-color: #e74c3c !important; color: white; border-color: #e74c3c; }
+        #results { display: none; text-align: center; margin-top: 30px; }
+        .score-box { font-size: 3em; color: var(--primary); font-weight: bold; }
+        #finish-btn { width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 1.2em; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📖 سورتي الإسراء والرعد</h1>
+    <div class="instruction">💡 المطلوب في أغلب الأسئلة: اختاري "الإجابة الخاطئة" أو المعلومة غير الصحيحة.</div>
+
+    <div id="quiz-area"></div>
+
+    <button id="finish-btn" onclick="showResults()">إنهاء الاختبار وعرض النتيجة</button>
+
+    <div id="results">
+        <h2>📊 نتيجتك النهائية هي:</h2>
+        <div class="score-box"><span id="score">0</span> / 27</div>
+        <button onclick="location.reload()" style="padding:10px 20px; margin-top:15px; cursor:pointer; border-radius: 5px;">إعادة الاختبار 🔄</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    // أسئلة سورة الإسراء
+    { q: "كل ما يلي من مسميات أو صفات سورة الإسراء صحيح ما عدا:", options: ["تسمى سورة بني إسرائيل", "تسمى سورة سُبحان", "تعتبر من السور المدنية"], correct: 2 },
+    { q: "جميع هذه المعلومات عن نزول سورة الإسراء صحيحة ما عدا:", options: ["نزلت قبل الهجرة (مكية)", "نزلت بعد الهجرة (مدنية)", "تعتبر من العتاق الأول كما قال ابن مسعود"], correct: 1 },
+    { q: "بدأت سورة الإسراء بأسلوب الثناء والتمجيد بكلمة:", options: ["الحمد لله", "سبحان", "تبارك"], correct: 1 },
+    { q: "أي من الرحلات التالية هي التي ذكرت في مطلع سورة الإسراء؟", options: ["من المسجد الحرام إلى المسجد الأقصى", "من المسجد الأقصى إلى السماوات العُلا", "من مكة إلى المدينة"], correct: 0 },
+    { q: "جميع ما يلي صحيح بخصوص بر الوالدين في السورة ما عدا:", options: ["الآية هي (وقضى ربك ألا تعبدوا إلا إياه وبالوالدين إحسانا)", "الآية تأمر بـ (أوفِ لهما بالعهد)", "تنهى الآية عن قول (أف) لهما"], correct: 1 },
+    { q: "ترتيب سورة الإسراء في المصحف الشريف هو:", options: ["15", "17", "13"], correct: 1 },
+    { q: "جميع ما يلي قاله ابن مسعود عن سورة الإسراء صحيح ما عدا:", options: ["إنها من العتاق الأول", "إنها من تِلادي (قديم كسبه من القرآن)", "إنها سورة مدنية طويلة"], correct: 2 },
+    { q: "المسجد الذي أُسري بالنبي ﷺ إليه هو:", options: ["المسجد النبوي", "مسجد قباء", "المسجد الأقصى"], correct: 2 },
+    { q: "كان النبي ﷺ يقرأ سورة الإسراء مع سورة أخرى كل ليلة، هي:", options: ["سورة الكهف", "سورة الزمر", "سورة الملك"], correct: 1 },
+    { q: "أي من العبارات التالية 'خاطئة' بخصوص محتوى سورة الإسراء؟", options: ["تحدثت عن الإسراء بالتفصيل", "تحدثت عن المعراج إلى السماوات بالتفصيل", "بدأت بـ (سبحان الذي أسرى بعبده)"], correct: 1 },
+    { q: "سورة الإسراء تقع بعد سورة:", options: ["النحل", "الكهف", "إبراهيم"], correct: 0 },
+    { q: "سورة الإسراء تقع قبل سورة:", options: ["مريم", "الكهف", "طه"], correct: 1 },
+    { q: "الاسم الثاني المشهور لسورة الإسراء هو 'بني إسرائيل' بسبب:", options: ["ذكر أحوالهم وإفسادهم في الأرض", "مدحهم والثناء عليهم", "ذكر قصص أنبيائهم فقط"], correct: 0 },
+
+    // أسئلة سورة الرعد
+    { q: "جميع الحقائق عن سورة الرعد صحيحة ما عدا:", options: ["تصنف من السور المدنية", "نزلت في مكة المكرمة", "تحتوي على 43 آية"], correct: 1 },
+    { q: "ترتيب سورة الرعد في المصحف هو:", options: ["10", "13", "15"], correct: 1 },
+    { q: "عدد آيات سورة الرعد هو:", options: ["30", "43", "50"], correct: 1 },
+    { q: "تتحدث سورة الرعد بشكل رئيسي عن:", options: ["الأحكام الفقهية للمواريث", "التوحيد والإنذار والبعث", "القصص التاريخية للأمم السابقة فقط"], correct: 1 },
+    { q: "أي من العبارات التالية 'خاطئة' عن سورة الرعد؟", options: ["تتحدث عن ظواهر كونيّة تسبح لله", "نزلت بعد الهجرة", "تتحدث بالتفصيل عن قصة النبي صالح"], correct: 2 },
+    { q: "سورة الرعد تُصنف بأنها:", options: ["مكية", "مدنية", "مختلف عليها ولكن الأرجح مدنية"], correct: 1 },
+    { q: "جميع ما يلي صحيح عن أهداف سورة الرعد ما عدا:", options: ["بيان الحق وقوته", "تقرير وحدانية الله", "تشريع قوانين التجارة والبيع"], correct: 2 },
+    { q: "سورة الرعد تقع في المصحف مباشرة بعد سورة:", options: ["يوسف", "هود", "إبراهيم"], correct: 0 },
+    { q: "سورة الرعد تقع في المصحف مباشرة قبل سورة:", options: ["إبراهيم", "النحل", "الحجر"], correct: 0 },
+    { q: "سميت سورة الرعد بهذا الاسم لورود قوله تعالى:", options: ["ويسبح الرعد بحمده", "والرعد والبرق آيتان", "إن الرعد من آيات الله"], correct: 0 },
+    { q: "أي العبارات التالية صحيحة؟", options: ["سورة الرعد مكية والإسراء مدنية", "سورة الرعد مدنية والإسراء مكية", "كلاهما مدنيتان"], correct: 1 },
+    { q: "الموضوع الأساسي في سورة الرعد هو:", options: ["بر الوالدين", "التوحيد وقوة الله في الكون", "رحلة الإسراء"], correct: 1 },
+    { q: "جميع هذه الأرقام صحيحة ما عدا:", options: ["ترتيب الرعد 13", "آيات الرعد 43", "ترتيب الإسراء 15"], correct: 2 },
+    { q: "الجملة الخاطئة فيما يلي هي:", options: ["الإسراء تسمى بني إسرائيل", "النبي ﷺ لم يكن يقرأ الإسراء ليلاً", "سورة الرعد مدنية"], correct: 1 }
+];
+
+const quizArea = document.getElementById('quiz-area');
+let score = 0;
+
+function buildQuiz() {
+    quizData.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.innerHTML = `
+            <span class="question-text">${index + 1}. ${item.q}</span>
+            <div class="options-grid" id="opts-${index}">
+                ${item.options.map((opt, i) => `<button class="option-btn" onclick="check(${index}, ${i}, this)">${opt}</button>`).join('')}
+            </div>
+        `;
+        quizArea.appendChild(card);
+    });
+}
+
+function check(qIdx, sIdx, btn) {
+    const correct = quizData[qIdx].correct;
+    const btns = document.querySelectorAll(`#opts-${qIdx} .option-btn`);
+    btns.forEach(b => b.disabled = true);
+    if (sIdx === correct) { btn.classList.add('correct'); score++; }
+    else { btn.classList.add('wrong'); btns[correct].classList.add('correct'); }
+}
+
+function showResults() {
+    document.getElementById('quiz-area').style.display = 'none';
+    document.getElementById('finish-btn').style.display = 'none';
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('score').innerText = score;
+    window.scrollTo(0, 0);
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
